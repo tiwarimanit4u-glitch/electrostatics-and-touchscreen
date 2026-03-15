@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electrostatics & Touchscreens — An Educational Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a12;
+    --bg2: #080f1e;
+    --surface: #0d1929;
+    --surface2: #112035;
+    --border: #1a3050;
+    --accent: #00d4ff;
+    --accent2: #7b2fff;
+    --accent3: #ff6b35;
+    --gold: #f5c842;
+    --green: #00e88f;
+    --text: #e8f0fe;
+    --text-dim: #7a99bb;
+    --text-muted: #3d5a7a;
+    --glow: 0 0 30px rgba(0,212,255,0.3);
+    --glow2: 0 0 30px rgba(123,47,255,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS BG ── */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(5,10,18,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 62px;
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-logo span { color: var(--text-dim); font-weight: 400; }
+
+  nav ul {
+    display: flex;
+    gap: 0.2rem;
+    list-style: none;
+    flex-wrap: wrap;
+  }
+
+  nav ul li a {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    transition: all 0.25s;
+    letter-spacing: 0.03em;
+  }
+
+  nav ul li a:hover {
+    color: var(--accent);
+    background: rgba(0,212,255,0.1);
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    background: rgba(0,212,255,0.05);
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.4); }
+  }
+
+  h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  max-width: 900px;
+}
+
+  h1 .line1 { color: var(--text); }
+  h1 .line2 {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    max-width: 560px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #050a12;
+    font-weight: 700;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--glow); }
+
+  .btn-ghost {
+    padding: 12px 28px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .hero-scroll::after {
+    content: '';
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--text-muted), transparent);
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 4px 12px;
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .section-desc {
+    margin-top: 1rem;
+    color: var(--text-dim);
+    max-width: 580px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  /* ── BASICS SECTION ── */
+  #basics {
+    padding: 6rem 0;
+    background: var(--bg2);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), var(--glow);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .icon-blue { background: rgba(0,212,255,0.12); }
+  .icon-purple { background: rgba(123,47,255,0.12); }
+  .icon-orange { background: rgba(255,107,53,0.12); }
+  .icon-green { background: rgba(0,232,143,0.12); }
+  .icon-gold { background: rgba(245,200,66,0.12); }
+
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  /* ── INTERACTIVE DEMO ── */
+  #demo {
+    padding: 6rem 0;
+  }
+
+
+  @media (max-width: 768px) {
+    .demo-grid { grid-template-columns: 1fr; }
+  }
+
+
+
+
+
+
+
+
+
+  /* ── TOUCH SECTION ── */
+  #touch {
+    padding: 6rem 0;
+    background: var(--bg2);
+  }
+
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    counter-reset: step;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    position: relative;
+    transition: all 0.3s;
+    counter-increment: step;
+  }
+
+  .step-card::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  .step-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0,212,255,0.25);
+  }
+
+  .step-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .step-card p { font-size: 0.87rem; color: var(--text-dim); line-height: 1.65; }
+
+  /* ── TOUCH SIMULATOR ── */
+  #touch-sim-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-top: 3rem;
+  }
+
+  #touch-sim-wrap h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--accent);
+  }
+
+  #touch-canvas {
+    width: 100%;
+    height: 220px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    cursor: crosshair;
+    display: block;
+    touch-action: none;
+    box-sizing: border-box;
+  }
+
+  /* ── HAPTICS SECTION ── */
+  #haptics {
+    padding: 6rem 0;
+  }
+
+  .split-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) { .split-layout { grid-template-columns: 1fr; } }
+
+  .split-text h2 { text-align: left; }
+
+  .split-text .section-tag { margin-bottom: 1rem; }
+
+  .split-text p {
+    margin-top: 1rem;
+    color: var(--text-dim);
+    line-height: 1.75;
+    font-size: 0.95rem;
+  }
+
+  .frequency-demo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+  }
+
+  .freq-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .freq-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1.5rem;
+  }
+
+  .freq-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .freq-row-label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    width: 90px;
+    flex-shrink: 0;
+  }
+
+  .freq-bar-bg {
+    flex: 1;
+    height: 10px;
+    background: var(--bg);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .freq-bar {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.5s ease;
+  }
+
+  .freq-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    width: 50px;
+    text-align: right;
+  }
+
+  .material-selector {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .mat-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .mat-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(245,200,66,0.08);
+  }
+
+
+
+
+
+
+
+ }
+
+
+
+  /* ── PROS CONS ── */
+  #proscons {
+    padding: 6rem 0;
+  }
+
+  .pc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  @media (max-width: 640px) { .pc-grid { grid-template-columns: 1fr; } }
+
+  .pc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+
+  .pc-card.pros { border-top: 2px solid var(--green); }
+  .pc-card.cons { border-top: 2px solid var(--accent3); }
+
+  .pc-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pc-card.pros h3 { color: var(--green); }
+  .pc-card.cons h3 { color: var(--accent3); }
+
+  .pc-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .pc-list li {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    padding-left: 1.25rem;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .pc-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    font-size: 0.7rem;
+    top: 3px;
+  }
+
+  .pros .pc-list li::before { color: var(--green); }
+  .cons .pc-list li::before { color: var(--accent3); }
+
+  /* ── REFERENCES ── */
+  #refs {
+    padding: 4rem 0 6rem;
+  }
+
+  .refs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  .ref-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .ref-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateY(-2px);
+  }
+
+  .ref-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .ref-title {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .ref-authors {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* ── TOOLTIP TAG ── */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .tag-blue { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .tag-purple { background: rgba(123,47,255,0.15); color: var(--accent2); }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight-box {
+    border-left: 3px solid var(--accent);
+    background: rgba(0,212,255,0.05);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin-top: 1.25rem;
+  }
+
+  .highlight-box p {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  .highlight-box strong { color: var(--text); }
+
+  /* ── EQUATION ── */
+  .eq-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    margin-top: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .eq-box span { color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 0.3rem; }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    ⚡ <span>Electrostatics &</span> Touchscreens
+  </div>
+  <ul>
+    <li><a href="#basics">Basics</a></li>
+    <li><a href="#touch">Touchscreens</a></li>
+    <li><a href="#haptics">Haptics</a></li>
+    <li><a href="#proscons">Pros & Cons</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">Educational Module · Physics & Engineering</div>
+  <h1>
+    <div class="line1">From Charge to Touch:</div>
+    <div class="line2">Understanding Electrostatics</div>
+  </h1>
+  <p class="hero-sub">Explore the fundamental physics of electric charge — and how it powers the touchscreens, sensors, and haptic displays used in modern devices.</p>
+
+  <div class="hero-scroll">SCROLL</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BASICS SECTION -->
+<section id="basics">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Section 01 · Fundamentals</div>
+      <h2>Electrostatics Basics</h2>
+      <p class="section-desc">Electric charge is one of the most fundamental properties of matter. Let's build understanding from first principles — the way Gilbert and Franklin did.</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card reveal">
+        <div class="card-icon icon-blue">⚡</div>
+        <h3>What is Electric Charge?</h3>
+        <p>Electric charge is a property of matter that causes electromagnetic interactions. When two objects are rubbed together, electrons transfer between them, leaving one object with excess electrons (negative charge) and the other with a deficiency (positive charge).</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-icon icon-purple">🔁</div>
+        <h3>Like Charges Repel, Opposites Attract</h3>
+        <p>Objects with the same type of charge repel each other — you can observe this by bringing two similarly charged tape strips close together. Objects with opposite charges attract. This fundamental rule governs all electrical interactions.</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-icon icon-orange">🧲</div>
+        <h3>Coulomb's Law</h3>
+        <p>The force between two charged objects is proportional to the product of their charges and inversely proportional to the square of the distance between them. As charges move closer, the interaction grows dramatically stronger.</p>
+        <div class="eq-box">F = k · q₁q₂ / r²<span>Force, charge product, and inverse-square distance</span></div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-icon icon-green">🔌</div>
+        <h3>Conductors vs. Insulators</h3>
+        <p>In a <strong>conductor</strong> (like aluminum foil), charges are free to move throughout the material. In an <strong>insulator</strong> (like plastic or styrofoam), charges cannot move readily — they stay where they are placed. This difference is crucial for how touchscreens work.</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-icon icon-gold">🌊</div>
+        <h3>Electrostatic Induction</h3>
+        <p>A charged object can influence the distribution of charge in a nearby neutral object — without any contact. This is why a charged balloon sticks to a neutral wall, and it's the basis of capacitive touchscreen technology.</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-icon icon-blue">🔋</div>
+        <h3>Electric Fields</h3>
+        <p>Every charged object creates an electric field in the space around it. The field direction points away from positive charges and toward negative charges. When a finger touches a screen, it distorts the local electric field — and the device detects exactly where.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box reveal" style="margin-top:2.5rem">
+      <p>💡 <strong>Historical note:</strong> The word "electricity" comes from the Greek <em>elektron</em>, meaning amber. The ancient Greeks noticed that amber, when rubbed with fur, attracted small objects — the earliest recorded observation of electrostatic force.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW TOUCHSCREENS WORK -->
+<section id="touch">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Section 03 · Technology</div>
+      <h2>How Touchscreens Work</h2>
+      <p class="section-desc">Modern capacitive touchscreens exploit the electrostatic properties of the human body. Here's the step-by-step physics.</p>
+    </div>
+
+    <div class="how-steps">
+      <div class="step-card reveal">
+        <h4>Capacitive Grid</h4>
+        <p>The screen has a grid of transparent conductive electrodes (usually ITO — indium tin oxide) forming a uniform electric field across the surface.</p>
+      </div>
+      <div class="step-card reveal">
+        <h4>Body as Conductor</h4>
+        <p>The human body is a reasonably good electrical conductor. When your finger approaches the screen, it distorts the local electric field near the surface.</p>
+      </div>
+      <div class="step-card reveal">
+        <h4>Capacitance Change</h4>
+        <p>Your finger acts as a grounded conductor, drawing charge from the screen and locally increasing the capacitance at that point. This is measurable.</p>
+      </div>
+      <div class="step-card reveal">
+        <h4>Position Detection</h4>
+        <p>A controller IC samples all intersections of the electrode grid. By comparing values, it determines the precise X-Y coordinates of the touch point.</p>
+      </div>
+      <div class="step-card reveal">
+        <h4>Multi-Touch</h4>
+        <p>Modern screens support simultaneous detection of multiple fingers by processing all grid intersections independently and in parallel, many times per second.</p>
+      </div>
+      <div class="step-card reveal">
+        <h4>Insulating Barrier</h4>
+        <p>A thin glass or film layer sits above the electrodes. Current never flows through your skin — the interaction is purely electrostatic (near-field capacitive coupling).</p>
+      </div>
+    </div>
+
+    <div id="touch-sim-wrap" class="reveal">
+      <h3>🖐 Interactive Touch Canvas</h3>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;font-family:'DM Mono',monospace">Touch or click and drag to see capacitance ripples — simulating how a real touch controller senses your finger</p>
+      <canvas id="touch-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HAPTIC TEXTURE SECTION -->
+<section id="haptics">
+  <div class="container">
+    <div class="split-layout">
+      <div class="split-text reveal">
+        <div class="section-tag">Section 04 · Research</div>
+        <h2>Electrostatic Haptic Feedback</h2>
+        <p>Electrostatic friction displays can simulate the <em>feel</em> of different surfaces on a flat touchscreen. By rapidly varying the voltage applied between the screen and your finger, the friction force changes — making the surface feel rough or smooth.</p>
+        <p>Research by Otake et al. (2021) demonstrated that decomposing friction into <strong>low-frequency</strong> and <strong>high-frequency</strong> components enables more realistic texture rendering:</p>
+        <ul style="color:var(--text-dim);font-size:0.9rem;line-height:2.2;padding-left:1.25rem;margin-top:0.5rem">
+          <li><strong>Low-freq (0–2.5 Hz)</strong> → Coulomb friction model, reacts to finger load</li>
+          <li><strong>High-freq (&gt;2.5 Hz)</strong> → Auto-regressive model, captures texture spectrum</li>
+        </ul>
+        <p>When both components were combined, correct material identification reached <strong>~80%</strong> — compared to 70% with low-frequency alone.</p>
+        <div class="eq-box" style="margin-top:1.25rem">
+          fₛ(t) = μ₀·fₙ(t) + μₜ·fₙ(t)
+          <span>Shear force = low-freq component + high-freq texture component</span>
+        </div>
+      </div>
+
+      <div class="frequency-demo reveal">
+        <div class="freq-label">Material Friction Profiles</div>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.25rem">Select a material to see its characteristic friction coefficient and frequency signature</p>
+        <div class="material-selector">
+          <button class="mat-btn active" onclick="selectMaterial('leather')">🟤 Leather</button>
+          <button class="mat-btn" onclick="selectMaterial('cork')">🌰 Cork</button>
+          <button class="mat-btn" onclick="selectMaterial('denim')">🔵 Denim</button>
+          <button class="mat-btn" onclick="selectMaterial('paper')">📄 Paper</button>
+        </div>
+        <div class="freq-bar-wrap" id="freq-bars">
+          <div class="freq-row">
+            <div class="freq-row-label">Friction (μ₀)</div>
+            <div class="freq-bar-bg"><div class="freq-bar" id="bar-friction" style="width:80%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+            <div class="freq-val" id="val-friction">0.51</div>
+          </div>
+          <div class="freq-row">
+            <div class="freq-row-label">AR Order (p)</div>
+            <div class="freq-bar-bg"><div class="freq-bar" id="bar-order" style="width:74%;background:linear-gradient(90deg,var(--gold),var(--accent3))"></div></div>
+            <div class="freq-val" id="val-order">37</div>
+          </div>
+          <div class="freq-row">
+            <div class="freq-row-label">Low-freq ID</div>
+            <div class="freq-bar-bg"><div class="freq-bar" id="bar-lf" style="width:64%;background:linear-gradient(90deg,var(--green),var(--accent))"></div></div>
+            <div class="freq-val" id="val-lf">64%</div>
+          </div>
+          <div class="freq-row">
+            <div class="freq-row-label">Combined ID</div>
+            <div class="freq-bar-bg"><div class="freq-bar" id="bar-cf" style="width:81%;background:linear-gradient(90deg,var(--green),var(--accent2))"></div></div>
+            <div class="freq-val" id="val-cf">81%</div>
+          </div>
+        </div>
+        <div class="highlight-box" style="margin-top:1.5rem">
+          <p id="mat-desc"><strong>Leather</strong> has the highest friction coefficient (0.51) and was the most distinctive material in the study. It was frequently confused with cork in low-frequency-only conditions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROS & CONS -->
+<section id="proscons">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Section 06 · Analysis</div>
+      <h2>Advantages & Disadvantages</h2>
+      <p class="section-desc">Every technology has trade-offs. Here's an honest look at capacitive touchscreens and electrostatic displays.</p>
+    </div>
+
+    <div class="pc-grid">
+      <div class="pc-card pros reveal">
+        <h3>✓ Advantages</h3>
+        <ul class="pc-list">
+          <li><strong>High sensitivity</strong> — responds to light, gentle touches without mechanical pressure</li>
+          <li><strong>No moving parts</strong> — electrostatic displays have no mechanically driven components, improving durability</li>
+          <li><strong>Multi-touch support</strong> — can track multiple simultaneous contact points</li>
+          <li><strong>Clarity</strong> — transparent ITO electrodes do not obscure the underlying display</li>
+          <li><strong>Fast response</strong> — capacitance changes propagate at near the speed of light; latency is processing-bound, not physics-bound</li>
+          <li><strong>Haptic richness</strong> — electrostatic friction displays can convey material textures (leather, cloth, paper) on flat glass</li>
+          <li><strong>Safe for skin</strong> — an insulating layer prevents current flow through the user</li>
+        </ul>
+      </div>
+
+      <div class="pc-card cons reveal">
+        <h3>✗ Disadvantages</h3>
+        <ul class="pc-list">
+          <li><strong>Gloves don't work</strong> — standard gloves block the capacitive coupling; requires conductive or special gloves</li>
+          <li><strong>Environmental sensitivity</strong> — humidity, moisture, and contamination affect readings, requiring adaptive calibration</li>
+          <li><strong>Stylus incompatibility</strong> — only conductive styluses work (not standard pen tips)</li>
+          <li><strong>Can only increase friction</strong> — electrostatic panels can raise the friction coefficient but not lower it below the baseline</li>
+          <li><strong>Material discrimination limits</strong> — current research shows ~80% accuracy for 4 materials; more materials reduce accuracy</li>
+          <li><strong>Power consumption</strong> — continuous field generation requires sustained power draw</li>
+          <li><strong>Cost</strong> — ITO and precise electrode patterning add manufacturing complexity</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cards-grid" style="margin-top:2rem">
+      <div class="card reveal" style="padding:1.5rem">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.75rem">Resistive vs Capacitive</div>
+        <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.7">Older <strong>resistive</strong> touchscreens respond to physical pressure — any object works, but they require more force and wear out faster. <strong>Capacitive</strong> screens need a conductive input but offer superior multi-touch and longevity.</p>
+      </div>
+      <div class="card reveal" style="padding:1.5rem">
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--gold);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.75rem">Future Directions</div>
+        <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.7">Researchers are developing more physically accurate friction models (velocity-dependent coefficients) and ultra-thin flexible electrostatic displays that could bring realistic haptic texture to wearables and foldable devices.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- REFERENCES -->
+<section id="refs">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Sources</div>
+      <h2>References</h2>
+    </div>
+    <div class="refs-grid">
+      <a class="ref-card" href="https://ieeexplore.ieee.org/document/9515410" target="_blank">
+        <div class="ref-type">IEEE Conference Paper · 2021</div>
+        <div class="ref-title">Virtual Tactile Texture Using Electrostatic Friction Display for Natural Materials: The Role of Low and High Frequency Textural Stimuli</div>
+        <div class="ref-authors">Otake, Okamoto, Akiyama, Yamada · RO-MAN 2021</div>
+      </a>
+      <a class="ref-card" href="#" target="_blank">
+        <div class="ref-type">Educational Guide · 1988</div>
+        <div class="ref-title">Electrostatics Activities — Building Understanding Through Hands-On Experiments</div>
+        <div class="ref-authors">Robert A. Morse · St. Albans School, Washington D.C.</div>
+      </a>
+      <a class="ref-card" href="https://github.com/Defozo/ESP32-TouchHandler/" target="_blank">
+        <div class="ref-type">Open Source Library · GitHub</div>
+        <div class="ref-title">ESP32 TouchHandler — Adaptive Threshold Capacitive Touch for Arduino / PlatformIO</div>
+        <div class="ref-authors">Defozo · MIT License</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Educational Resource · Electrostatics & Touchscreen Technology · For Academic Presentation Use</p>
+
+  <p style="margin-top:10px;font-size:0.8rem;color:#7a99bb;">
+    Created by: <strong>Meghna Singh</strong> & <strong>Manit Tiwari</strong>
+  </p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+/* ──────────────────────────────
+   BACKGROUND PARTICLE CANVAS
+────────────────────────────── */
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function mkParticle() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      a: Math.random() * 0.4 + 0.1
+    };
+  }
+
+  function init() {
+    resize();
+    particles = Array.from({length: 140}, mkParticle);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Draw connecting lines
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(0,212,255,${0.07 * (1 - dist/120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    // Draw particles
+    for (const p of particles) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,212,255,${p.a})`;
+      ctx.fill();
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  draw();
+})();
+
+/* ──────────────────────────────
+   REVEAL ON SCROLL
+────────────────────────────── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), 80 * (Array.from(revealEls).indexOf(e.target) % 6));
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ──────────────────────────────
+   TOUCH CANVAS SIMULATOR
+────────────────────────────── */
+(function() {
+  const canvas = document.getElementById('touch-canvas');
+  const ctx = canvas.getContext('2d');
+  let ripples = [], started = false;
+
+  function resize() {
+    const parent = canvas.parentElement;
+    const W = parent.clientWidth - 64; // account for panel padding
+    canvas.width  = W > 0 ? W : 600;
+    canvas.height = 220;
+  }
+
+  function addRipple(x, y) {
+    ripples.push({ x, y, r: 0, alpha: 0.9 });
+  }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    // Use rect dimensions directly — no scaling needed when CSS size matches canvas size
+    return { x: cx - rect.left, y: cy - rect.top };
+  }
+
+  canvas.addEventListener('mousedown',  (e) => { addRipple(getPos(e).x, getPos(e).y); });
+  canvas.addEventListener('mousemove',  (e) => {
+    if (e.buttons !== 1) return;
+    if (Math.random() < 0.35) addRipple(getPos(e).x, getPos(e).y);
+  });
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); addRipple(getPos(e).x, getPos(e).y); }, { passive: false });
+  canvas.addEventListener('touchmove',  (e) => { e.preventDefault(); if (Math.random() < 0.35) addRipple(getPos(e).x, getPos(e).y); }, { passive: false });
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(0,212,255,0.07)';
+    ctx.lineWidth = 0.5;
+    for (let x = 0; x <= W; x += 30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // Placeholder label
+    if (ripples.length === 0) {
+      ctx.fillStyle = 'rgba(0,212,255,0.3)';
+      ctx.font = '13px "DM Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Click or drag here to simulate a touch event', W / 2, H / 2);
+    }
+
+    // Ripples
+    ripples = ripples.filter(r => r.alpha > 0.01);
+    for (const r of ripples) {
+      const safeR = Math.max(r.r, 0.01);
+      // Glow fill
+      const grd = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, safeR);
+      grd.addColorStop(0, `rgba(0,212,255,${r.alpha * 0.25})`);
+      grd.addColorStop(1, 'rgba(0,212,255,0)');
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, safeR, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+      // Ring
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, safeR, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(0,212,255,${r.alpha * 0.7})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      // Center dot (capacitance peak)
+      if (r.r < 18) {
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,232,143,${r.alpha})`;
+        ctx.fill();
+      }
+      r.r     += 2.8;
+      r.alpha *= 0.93;
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  // Re-check size whenever window resizes
+  window.addEventListener('resize', resize);
+
+  // Use ResizeObserver to catch reveal animation making the element visible
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      if (canvas.parentElement.clientWidth > 0 && !started) {
+        resize();
+        started = true;
+      } else {
+        resize();
+      }
+    }).observe(canvas.parentElement);
+  }
+
+  // Fallback: init after short delay to let layout settle
+  setTimeout(() => { resize(); if (!started) { started = true; } }, 300);
+  draw();
+})();
+
+/* ──────────────────────────────
+   MATERIAL SELECTOR
+────────────────────────────── */
+const materialData = {
+  leather: { friction: 0.51, order: 37, lf: 64, cf: 81, desc: '<strong>Leather</strong> has the highest friction coefficient (0.51) and was the most distinctive material in the study. It was frequently confused with cork in low-frequency-only conditions.' },
+  cork:    { friction: 0.45, order: 29, lf: 64, cf: 75, desc: '<strong>Cork</strong> has a moderate friction coefficient (0.45). It tended to be misrecognized as leather and denim in the combined-stimulus condition.' },
+  denim:   { friction: 0.38, order: 19, lf: 67, cf: 67, desc: '<strong>Denim</strong> had the lowest AR model order (p=19) and was the most difficult material to distinguish — performance did not improve with high-frequency components added.' },
+  paper:   { friction: 0.29, order: 32, lf: 78, cf: 89, desc: '<strong>Drawing paper</strong> has the lowest friction coefficient (0.29) but achieved the highest combined identification rate (89%). It was frequently confused with denim.' }
+};
+
+window.selectMaterial = function(mat) {
+  const d = materialData[mat];
+  document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  document.getElementById('bar-friction').style.width = (d.friction / 0.51 * 100) + '%';
+  document.getElementById('val-friction').textContent = d.friction;
+  document.getElementById('bar-order').style.width = (d.order / 37 * 100) + '%';
+  document.getElementById('val-order').textContent = d.order;
+  document.getElementById('bar-lf').style.width = d.lf + '%';
+  document.getElementById('val-lf').textContent = d.lf + '%';
+  document.getElementById('bar-cf').style.width = d.cf + '%';
+  document.getElementById('val-cf').textContent = d.cf + '%';
+  document.getElementById('mat-desc').innerHTML = d.desc;
+};
+
+/* ──────────────────────────────
+   QUIZ
+────────────────────────────── */
+}); // DOMContentLoaded
+</script>
+</body>
+</html>
